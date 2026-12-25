@@ -557,6 +557,40 @@ select:focus { outline: none; border-color: var(--border-active); }
 .text-ok   { color: var(--ok); }
 .text-warn { color: var(--warn); }
 
+/* ── Drop zone ───────────────────────────────────── */
+.drop-zone {
+  position: relative;
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  background: var(--glass-hover);
+  border-color: rgba(255,255,255,0.4);
+}
+.drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.drop-zone-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.drop-zone-icon { font-size: 22px; opacity: 0.45; }
+#local-status { font-family: var(--font-mono); font-size: 12px; }
+
 /* ── Status bar ──────────────────────────────────── */
 #status-bar {
   position: fixed;

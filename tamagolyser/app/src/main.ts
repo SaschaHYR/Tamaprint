@@ -32,6 +32,8 @@ const appError = (what: string, e: unknown) =>
 let app: SprintRayApp;
 let session: SessionContext | undefined;
 let selectedFile: SessionFile | null = null;
+let localFileBytes: ArrayBuffer | null = null;
+let localFileName: string | null = null;
 let meshAnalysis: MeshAnalysis | null = null;
 let resultFileId: string | null = null;
 let paid = false;
@@ -77,6 +79,42 @@ function updateCost() {
 }
 $('density').addEventListener('input', updateCost);
 $('price-per-gram').addEventListener('input', updateCost);
+
+// ── Local file import ─────────────────────────────────────────────────────────
+function handleLocalFile(file: File) {
+  const name = file.name.toLowerCase();
+  if (!name.endsWith('.stl') && !name.endsWith('.ply') && !name.endsWith('.obj')) {
+    $('local-status').textContent = 'Format non supporté — STL, PLY ou OBJ requis';
+    $('local-status').className = 'card-label text-bad';
+    show('local-status');
+    return;
+  }
+  file.arrayBuffer().then(buf => {
+    localFileBytes = buf;
+    localFileName = file.name;
+    selectedFile = null;
+    document.querySelectorAll<HTMLInputElement>('input[name="stlfile"]').forEach(r => r.checked = false);
+    $('local-status').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} ko)`;
+    $('local-status').className = 'card-label text-ok';
+    show('local-status', 'analyse-card');
+    btn('run').disabled = false;
+  });
+}
+
+$<HTMLInputElement>('local-input').addEventListener('change', e => {
+  const f = (e.target as HTMLInputElement).files?.[0];
+  if (f) handleLocalFile(f);
+});
+
+const dropZone = $('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer?.files[0];
+  if (f) handleLocalFile(f);
+});
 
 // ── DICOM import ──────────────────────────────────────────────────────────────
 $<HTMLInputElement>('dicom-input').addEventListener('change', async (e) => {
@@ -254,6 +292,7 @@ async function main() {
     return;
   }
 
+  show('local-card');
   app.autoResize();
   app.onSignInRequired(() => askToSignIn(t('signin.expired')));
   app.onCheckoutResult(onCheckoutResult);
@@ -341,7 +380,12 @@ async function loadSession() {
 
 function selectFile(f: SessionFile) {
   selectedFile = f;
+  localFileBytes = null;
+  localFileName = null;
+  $('local-status').textContent = '';
+  $('local-status').className = 'card-label hidden';
   btn('run').disabled = false;
+  show('analyse-card');
 }
 
 // ── Parse mesh by extension ───────────────────────────────────────────────────
@@ -354,15 +398,16 @@ function parseMesh(bytes: ArrayBuffer, name: string) {
 
 // ── Analyse ───────────────────────────────────────────────────────────────────
 btn('run').addEventListener('click', async () => {
-  if (!selectedFile) return;
+  if (!selectedFile && !localFileBytes) return;
   btn('run').disabled = true;
 
   try {
     startScan(t);
     status('Analyse…');
 
-    const bytes = await (await app.downloadFile(selectedFile.id)).arrayBuffer();
-    const parsed = parseMesh(bytes, selectedFile.name);
+    const bytes = localFileBytes ?? await (await app.downloadFile(selectedFile!.id)).arrayBuffer();
+    const name = localFileName ?? selectedFile!.name;
+    const parsed = parseMesh(bytes, name);
     meshAnalysis = analyzeMesh(parsed);
 
     // Dispose previous viewer + implant scene
@@ -469,13 +514,13 @@ btn('complete').addEventListener('click', async () => {
     return;
   }
 
-  if (!selectedFile || !meshAnalysis) return;
+  if ((!selectedFile && !localFileBytes) || !meshAnalysis) return;
   btn('complete').disabled = true;
 
   try {
-    const bytes = await (await app.downloadFile(selectedFile.id)).arrayBuffer();
+    const bytes = localFileBytes ?? await (await app.downloadFile(selectedFile!.id)).arrayBuffer();
     const applianceType = $<HTMLSelectElement>('appliance-type').value;
-    const baseName = selectedFile.name.replace(/\.[^.]+$/, '');
+    const baseName = (localFileName ?? selectedFile!.name).replace(/\.[^.]+$/, '');
 
     status('Upload…');
     const result = await app.uploadFile(

@@ -77,9 +77,22 @@
       <ul id="files"></ul>
     </div>
 
+    <!-- Local file import -->
+    <div id="local-card" class="card hidden">
+      <div class="section-header">IMPORT LOCAL</div>
+      <div id="drop-zone" class="drop-zone">
+        <input type="file" id="local-input" accept=".stl,.ply,.obj" />
+        <label for="local-input" class="drop-zone-label">
+          <span class="drop-zone-icon">↑</span>
+          <span>Glisser ou cliquer — STL · PLY · OBJ</span>
+        </label>
+      </div>
+      <div id="local-status" class="card-label hidden"></div>
+    </div>
+
     <!-- Analyse button -->
     <div id="analyse-card" class="card hidden">
-      <button id="run" class="primary-btn" disabled id="lbl-run">ANALYSER</button>
+      <button id="run" class="primary-btn" disabled>ANALYSER</button>
     </div>
 
     <!-- 3D Viewer card -->
