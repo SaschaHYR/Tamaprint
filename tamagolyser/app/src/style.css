@@ -4,20 +4,34 @@
 :root {
   --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
-  --bg: #060810;
-  --bg-card: #0b0d1a;
-  --bg-card-2: #0f1120;
-  --border: rgba(0, 220, 255, 0.12);
-  --border-active: rgba(0, 220, 255, 0.5);
-  --accent: #00dcff;
-  --accent-glow: rgba(0, 220, 255, 0.15);
-  --text: #c8d8f0;
-  --text-muted: #3a4466;
-  --ok: #00ff88;
-  --bad: #ff2255;
-  --warn: #ffaa00;
-  --implant: #ff6b35;
-  --guide: #7c3aed;
+
+  /* Liquid glass palette */
+  --bg: #000000;
+  --glass: rgba(255,255,255,0.05);
+  --glass-hover: rgba(255,255,255,0.09);
+  --glass-active: rgba(255,255,255,0.13);
+  --border: rgba(255,255,255,0.09);
+  --border-top: rgba(255,255,255,0.22);
+  --border-active: rgba(255,255,255,0.28);
+  --blur: blur(20px) saturate(160%);
+
+  /* Text */
+  --text: rgba(255,255,255,0.9);
+  --text-muted: rgba(255,255,255,0.3);
+  --text-dim: rgba(255,255,255,0.15);
+
+  /* Semantic */
+  --ok:   #34d399;
+  --bad:  #f87171;
+  --warn: #fbbf24;
+  --implant: #fb923c;
+  --guide: #a78bfa;
+  --accent: rgba(255,255,255,0.85);
+
+  /* Shadows */
+  --shadow-glass: 0 2px 24px rgba(0,0,0,0.6), inset 0 1px 0 var(--border-top), inset 0 -1px 0 rgba(0,0,0,0.25);
+  --shadow-hover:  0 4px 32px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.2);
+
   font-family: var(--font-ui);
   font-size: 13px;
 }
@@ -55,9 +69,8 @@ body {
   font-family: var(--font-mono);
   font-size: 15px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--text);
   letter-spacing: 0.15em;
-  text-shadow: 0 0 20px var(--accent);
 }
 
 /* ── Mascot ──────────────────────────────────────── */
@@ -82,11 +95,15 @@ body {
   overflow: visible;
 }
 
-/* Speech bubble */
+/* Speech bubble — glass */
 #bubble {
-  background: var(--bg-card);
-  color: var(--accent);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  color: var(--text);
   border: 1px solid var(--border-active);
+  border-top-color: var(--border-top);
+  border-radius: 12px;
   padding: 8px 14px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -94,7 +111,7 @@ body {
   max-width: 280px;
   text-align: center;
   position: relative;
-  box-shadow: 0 0 16px var(--accent-glow);
+  box-shadow: var(--shadow-glass);
 }
 #bubble::before {
   content: '';
@@ -183,20 +200,24 @@ body {
   transform: scaleY(0.15);
 }
 
-/* ── Cards ───────────────────────────────────────── */
+/* ── Cards — liquid glass ────────────────────────── */
 .card {
-  background: var(--bg-card);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-top-color: var(--border-top);
+  border-radius: 16px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-glass);
+  transition: background 0.2s, box-shadow 0.2s;
 }
 .card:hover {
-  border-color: var(--border-active);
-  box-shadow: 0 0 12px var(--accent-glow);
+  background: var(--glass-hover);
+  box-shadow: var(--shadow-hover);
 }
 .card.hidden { display: none !important; }
 
@@ -226,64 +247,77 @@ body {
   color: var(--text-muted);
 }
 
-/* ── Buttons ─────────────────────────────────────── */
+/* ── Buttons — liquid glass ──────────────────────── */
 .primary-btn {
   width: 100%;
-  padding: 11px;
-  border-radius: 0;
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 12px 28px;
+  border-radius: 14px;
+  border: 1px solid var(--border-active);
+  border-top-color: var(--border-top);
+  background: var(--glass-active);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-glass);
+  transition: background 0.18s, box-shadow 0.18s, transform 0.12s;
 }
 .primary-btn:hover:not(:disabled) {
-  background: var(--accent-glow);
-  box-shadow: 0 0 16px var(--accent-glow);
+  background: rgba(255,255,255,0.18);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
 }
-.primary-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.primary-btn:active:not(:disabled) {
+  transform: translateY(0);
+  background: var(--glass);
+}
+.primary-btn:disabled { opacity: 0.25; cursor: not-allowed; }
 
 .ghost-btn {
   padding: 8px 14px;
-  border-radius: 0;
+  border-radius: 10px;
   border: 1px solid var(--border);
-  background: transparent;
+  border-top-color: rgba(255,255,255,0.14);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.4);
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
 }
 .ghost-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-glow);
+  background: var(--glass-hover);
+  color: var(--text);
+  box-shadow: var(--shadow-glass);
 }
 
 .accent-btn {
   padding: 8px 16px;
-  border-radius: 0;
-  border: 1px solid var(--implant);
-  background: transparent;
+  border-radius: 10px;
+  border: 1px solid rgba(251,146,60,0.35);
+  border-top-color: rgba(251,146,60,0.55);
+  background: rgba(251,146,60,0.08);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   color: var(--implant);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
   white-space: nowrap;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.4);
+  transition: background 0.18s, box-shadow 0.18s;
 }
 .accent-btn:hover {
-  background: rgba(255, 107, 53, 0.15);
-  box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+  background: rgba(251,146,60,0.16);
+  box-shadow: 0 2px 16px rgba(251,146,60,0.2);
 }
 
 .btn-row {
@@ -294,9 +328,9 @@ body {
 
 .mode-btn { flex: 1; }
 .mode-active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-glow);
+  background: var(--glass-active) !important;
+  border-color: var(--border-active) !important;
+  color: var(--text) !important;
 }
 
 /* ── Files list ──────────────────────────────────── */
@@ -311,12 +345,16 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: var(--bg-card-2);
+  background: rgba(255,255,255,0.03);
   border: 1px solid var(--border);
+  border-radius: 8px;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: background 0.15s, border-color 0.15s;
 }
-#files li:has(input:checked) { border-color: var(--accent); }
+#files li:has(input:checked) {
+  background: var(--glass-active);
+  border-color: var(--border-active);
+}
 #files label {
   cursor: pointer;
   display: flex;
@@ -332,8 +370,9 @@ body {
 #viewer-canvas {
   width: 100%;
   height: 260px;
-  background: var(--bg);
+  background: #000;
   display: block;
+  border-radius: 8px;
   border: 1px solid var(--border);
 }
 
@@ -346,33 +385,37 @@ body {
 }
 #mesh-stats span { display: contents; }
 #mesh-stats .stat-label { color: var(--text-muted); }
-#mesh-stats .stat-value { color: var(--accent); font-weight: 600; text-align: right; }
+#mesh-stats .stat-value { color: var(--text); font-weight: 600; text-align: right; }
 
 /* ── Verdict ─────────────────────────────────────── */
 #verdict-msg {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
-  padding: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
   letter-spacing: 0.03em;
 }
-#verdict-msg.ok   { background: rgba(0,255,136,0.08); color: var(--ok);  border-left: 3px solid var(--ok); }
-#verdict-msg.bad  { background: rgba(255,34,85,0.08);  color: var(--bad); border-left: 3px solid var(--bad); }
-#verdict-msg.warn { background: rgba(255,170,0,0.08);  color: var(--warn);border-left: 3px solid var(--warn); }
+#verdict-msg.ok   { background: rgba(52,211,153,0.1);  color: var(--ok);   border-left: 2px solid var(--ok); }
+#verdict-msg.bad  { background: rgba(248,113,113,0.1); color: var(--bad);  border-left: 2px solid var(--bad); }
+#verdict-msg.warn { background: rgba(251,191,36,0.1);  color: var(--warn); border-left: 2px solid var(--warn); }
 
 /* ── Select / input ──────────────────────────────── */
 select {
   flex: 1;
   padding: 8px 10px;
-  background: var(--bg-card-2);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-top-color: var(--border-top);
+  border-radius: 8px;
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 12px;
   cursor: pointer;
 }
-select:focus { outline: none; border-color: var(--accent); }
+select:focus { outline: none; border-color: var(--border-active); }
 
 .field-row {
   display: flex;
@@ -384,25 +427,26 @@ select:focus { outline: none; border-color: var(--accent); }
 .field-row input {
   width: 90px;
   padding: 6px 8px;
-  background: var(--bg-card-2);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--border);
-  border-radius: 0;
-  color: var(--accent);
+  border-radius: 8px;
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: 12px;
   text-align: right;
 }
-.field-row input:focus { outline: none; border-color: var(--accent); }
+.field-row input:focus { outline: none; border-color: var(--border-active); }
 
 /* ── Cost result ─────────────────────────────────── */
 #cost-result {
   font-family: var(--font-mono);
   font-size: 22px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--text);
   text-align: center;
   padding: 4px;
-  text-shadow: 0 0 20px var(--accent-glow);
 }
 
 /* ── Planning card ───────────────────────────────── */
@@ -437,13 +481,14 @@ select:focus { outline: none; border-color: var(--accent); }
   max-width: 200px;
   aspect-ratio: 1;
   border: 1px solid var(--border);
+  border-radius: 6px;
   background: #000;
   display: block;
 }
 #slice-axial {
   width: 100%;
   max-width: 200px;
-  accent-color: var(--accent);
+  accent-color: rgba(255,255,255,0.6);
 }
 
 /* Implant list */
@@ -458,12 +503,16 @@ select:focus { outline: none; border-color: var(--accent); }
   align-items: center;
   justify-content: space-between;
   padding: 7px 10px;
-  background: var(--bg-card-2);
-  border: 1px solid var(--border);
+  background: rgba(251,146,60,0.05);
+  border: 1px solid rgba(251,146,60,0.15);
+  border-radius: 8px;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: background 0.15s, border-color 0.15s;
 }
-.implant-item.selected { border-color: var(--implant); }
+.implant-item.selected {
+  background: rgba(251,146,60,0.12);
+  border-color: rgba(251,146,60,0.4);
+}
 .implant-item-label {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -478,8 +527,10 @@ select:focus { outline: none; border-color: var(--accent); }
   font-size: 14px;
   padding: 0 4px;
   line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.15s;
 }
-.implant-remove:hover { opacity: 0.7; }
+.implant-remove:hover { opacity: 1; }
 
 /* Guide status */
 #guide-status {
@@ -513,7 +564,9 @@ select:focus { outline: none; border-color: var(--accent); }
   left: 0;
   right: 0;
   padding: 4px 16px;
-  background: rgba(6,8,16,0.9);
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   min-height: 24px;
   z-index: 10;
