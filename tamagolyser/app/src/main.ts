@@ -315,7 +315,7 @@ btn('complete').addEventListener('click', async () => {
     btn('complete').textContent = isFree ? t('complete.btn.free') : t('complete.btn.paid');
 
     status(isFree ? t('complete.done.free') : t('complete.done.paid'));
-    await app.complete([result.id], { openCheckout: true });
+    await app.complete([result.id], isFree ? undefined : { openCheckout: true });
 
   } catch (e) {
     status(appError('complete', e), 'bad');

@@ -10,5 +10,5 @@
   "scopes": ["apps:session", "apps:files.read", "apps:files.write", "print:request"],
   "acceptsFileTypes": [".stl"],
   "connectSrc": [],
-  "pricing": { "model": "per_completion", "currency": "usd", "unitAmount": 500 }
+  "pricing": { "model": "free" }
 }
