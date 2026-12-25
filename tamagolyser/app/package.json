@@ -1,9 +1,9 @@
 {
-  "name": "tamagolyser",
+  "name": "surge-ia",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SprintRay app: analyse a 3D STL, estimate resin cost, send to print. The mascot eats files and evolves.",
+  "description": "Surge.ia — Implant planning, surgical guide generation and 3D mesh analysis for SprintRay.",
   "engines": {
     "node": ">=24"
   },
