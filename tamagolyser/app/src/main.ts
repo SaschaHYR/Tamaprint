@@ -251,8 +251,8 @@ function showVerdict(analysis: MeshAnalysis) {
     eatFile(t);
     show('cost-card');
     updateCost();
-    btn('complete').disabled = true;
-    btn('complete').textContent = isFree ? t('complete.btn.free') : t('complete.btn.paid');
+    btn('complete').disabled = false;
+    btn('complete').textContent = t('complete.btn.free');
     show('complete-card');
 
   } else if (verdict === 'open') {
@@ -286,8 +286,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-answer]').forEach(el => {
       eatFile(t);
       show('type-wrap', 'cost-card', 'complete-card');
       updateCost();
-      btn('complete').disabled = true;
-      btn('complete').textContent = isFree ? t('complete.btn.free') : t('complete.btn.paid');
+      btn('complete').disabled = false;
+      btn('complete').textContent = t('complete.btn.free');
     }
   });
 });
