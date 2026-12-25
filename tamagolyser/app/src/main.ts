@@ -2,9 +2,16 @@ import './style.css';
 import { SprintRayApp, SprintRayAppError, type PrintResult, type SessionContext, type SessionFile } from '@sprintray/apps-sdk';
 import { parseStl } from './stl/parser.js';
 import { analyzeMesh, type MeshAnalysis } from './stl/analyze.js';
-import { initViewer } from './viewer/viewer.js';
+import { initViewer, type ViewerHandle } from './viewer/viewer.js';
 import { setState as setMascot, greet, startScan, eatFile, refuseFile, askType, evolve as mascotEvolve } from './mascot/mascot.js';
 import { t, toggleLang, getLang } from './i18n/index.js';
+import { parsePly } from './parsers/ply.js';
+import { parseObj } from './parsers/obj.js';
+import { parseDicomFile, sortSeries, renderSliceToCanvas, type DicomSlice } from './parsers/dicom.js';
+import { IMPLANTS, type ImplantSpec } from './planning/implant-library.js';
+import { attachImplantControls, type ImplantSceneHandle } from './planning/implant-scene.js';
+import { generateGuideStl } from './planning/guide-generator.js';
+import * as THREE from 'three';
 
 // ── DOM helpers ─────────────────────────────────────────────────────────────
 const $  = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,41 +36,28 @@ let meshAnalysis: MeshAnalysis | null = null;
 let resultFileId: string | null = null;
 let paid = false;
 let isFree: boolean | null = null;
-let disposeViewer: (() => void) | null = null;
-let currentTokens = 0;
+let viewerHandle: ViewerHandle | null = null;
+let implantScene: ImplantSceneHandle | null = null;
 
-const EVOLUTION_LEVELS = [
-  { min: 0,  key: 'token.level.1' },
-  { min: 5,  key: 'token.level.2' },
-  { min: 15, key: 'token.level.3' },
-  { min: 30, key: 'token.level.4' },
-  { min: 60, key: 'token.level.5' },
-];
+// DICOM state
+let dicomSlices: DicomSlice[] = [];
+let currentSliceIdx = 0;
 
-function evolutionLevel(tokens: number): number {
-  let level = 1;
-  for (let i = 0; i < EVOLUTION_LEVELS.length; i++) {
-    if (tokens >= EVOLUTION_LEVELS[i].min) level = i + 1;
-  }
-  return level;
+// ── Populate implant selector ────────────────────────────────────────────────
+function populateImplantSelect() {
+  const sel = $<HTMLSelectElement>('implant-select');
+  IMPLANTS.forEach((imp, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = imp.label;
+    sel.append(opt);
+  });
 }
-
-function evolutionName(level: number): string {
-  return t(EVOLUTION_LEVELS[Math.min(level, EVOLUTION_LEVELS.length) - 1].key);
-}
+populateImplantSelect();
 
 // ── i18n ─────────────────────────────────────────────────────────────────────
 function applyI18n() {
-  $('app-title').textContent = t('header.title');
-  btn('lang-toggle').textContent = t('lang.toggle');
-  btn('run').textContent = t('run.btn');
-  btn('print').textContent = t('print.btn');
-  $('lbl-files').textContent = t('files.title');
-  $('lbl-cost').textContent = t('cost.title');
-  $('lbl-density').textContent = t('cost.density');
-  $('lbl-price').textContent = t('cost.price');
-  $('lbl-type').textContent = t('type.label');
-  $('lbl-doubt').textContent = t('doubt.label');
+  btn('lang-toggle').textContent = getLang().toUpperCase();
   document.documentElement.lang = getLang();
 }
 
@@ -79,29 +73,179 @@ function updateCost() {
   const density = parseFloat($<HTMLInputElement>('density').value) || 1.1;
   const pricePerGram = parseFloat($<HTMLInputElement>('price-per-gram').value) || 0.80;
   const cost = volumeCm3 * density * pricePerGram;
-  $('cost-result').textContent = t('cost.result', { c: cost.toFixed(2) });
+  $('cost-result').textContent = `≈ ${cost.toFixed(2)} €`;
 }
 $('density').addEventListener('input', updateCost);
 $('price-per-gram').addEventListener('input', updateCost);
 
-// ── Token display ────────────────────────────────────────────────────────────
-function showTokens(tokens: number) {
-  currentTokens = tokens;
-  const level = evolutionLevel(tokens);
-  $('tokens-display').innerHTML = `
-    <span class="token-count">${tokens}</span>
-    <div class="token-info">
-      <span class="level-label">${t('token.level', { l: level })}</span>
-      <span class="level-name">${evolutionName(level)}</span>
-    </div>
-  `;
-  show('tokens-card');
+// ── DICOM import ──────────────────────────────────────────────────────────────
+$<HTMLInputElement>('dicom-input').addEventListener('change', async (e) => {
+  const files = (e.target as HTMLInputElement).files;
+  if (!files || !files.length) return;
+
+  $('dicom-status').textContent = `Chargement ${files.length} fichier(s)…`;
+  dicomSlices = [];
+
+  for (const file of Array.from(files)) {
+    try {
+      const buf = await file.arrayBuffer();
+      const slice = parseDicomFile(buf);
+      dicomSlices.push(slice);
+    } catch {
+      // skip non-DICOM files silently
+    }
+  }
+
+  if (!dicomSlices.length) {
+    $('dicom-status').textContent = 'Aucun fichier DICOM valide';
+    $('dicom-status').className = 'card-label text-bad';
+    return;
+  }
+
+  const series = sortSeries(dicomSlices);
+  dicomSlices = series.axial;
+
+  $('dicom-status').textContent = `${dicomSlices.length} coupe(s) chargée(s)`;
+  $('dicom-status').className = 'card-label text-ok';
+
+  const sliceRange = $<HTMLInputElement>('slice-axial');
+  sliceRange.max = String(dicomSlices.length - 1);
+  sliceRange.value = '0';
+  currentSliceIdx = 0;
+
+  show('dicom-viewers');
+  renderCurrentSlice();
+});
+
+$<HTMLInputElement>('slice-axial').addEventListener('input', (e) => {
+  currentSliceIdx = parseInt((e.target as HTMLInputElement).value);
+  renderCurrentSlice();
+});
+
+function renderCurrentSlice() {
+  if (!dicomSlices.length) return;
+  const slice = dicomSlices[currentSliceIdx];
+  renderSliceToCanvas(slice, $<HTMLCanvasElement>('dicom-axial'));
 }
+
+// ── Implant controls ──────────────────────────────────────────────────────────
+let selectedImplantId: string | null = null;
+
+function renderImplantList() {
+  if (!implantScene) return;
+  const placements = implantScene.getPlacements();
+  const list = $('implant-list');
+  list.innerHTML = '';
+
+  if (placements.length === 0) {
+    hide('implant-list-wrap', 'guide-section');
+    return;
+  }
+
+  show('implant-list-wrap', 'guide-section');
+
+  for (const p of placements) {
+    const li = document.createElement('li');
+    li.className = `implant-item${p.id === selectedImplantId ? ' selected' : ''}`;
+    li.dataset['id'] = p.id;
+
+    const lbl = document.createElement('span');
+    lbl.className = 'implant-item-label';
+    lbl.textContent = p.implant.label;
+
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'implant-remove';
+    rmBtn.textContent = '×';
+    rmBtn.setAttribute('aria-label', 'Supprimer');
+    rmBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      implantScene!.removeImplant(p.id);
+      if (selectedImplantId === p.id) selectedImplantId = null;
+      renderImplantList();
+    });
+
+    li.addEventListener('click', () => {
+      selectedImplantId = p.id;
+      implantScene!.selectImplant(p.id);
+      renderImplantList();
+    });
+
+    li.append(lbl, rmBtn);
+    list.append(li);
+  }
+}
+
+btn('add-implant').addEventListener('click', () => {
+  if (!implantScene || !viewerHandle) return;
+  const idx = parseInt($<HTMLSelectElement>('implant-select').value);
+  const spec: ImplantSpec = IMPLANTS[idx];
+  const pos = viewerHandle.meshCenter.clone().add(new THREE.Vector3(
+    (Math.random() - 0.5) * 10,
+    0,
+    (Math.random() - 0.5) * 10
+  ));
+  const placement = implantScene.addImplant(spec, pos);
+  selectedImplantId = placement.id;
+  renderImplantList();
+});
+
+btn('mode-translate').addEventListener('click', () => {
+  implantScene?.setMode('translate');
+  btn('mode-translate').classList.add('mode-active');
+  btn('mode-rotate').classList.remove('mode-active');
+});
+
+btn('mode-rotate').addEventListener('click', () => {
+  implantScene?.setMode('rotate');
+  btn('mode-rotate').classList.add('mode-active');
+  btn('mode-translate').classList.remove('mode-active');
+});
+
+// ── Guide generation ──────────────────────────────────────────────────────────
+btn('generate-guide').addEventListener('click', async () => {
+  if (!implantScene) return;
+  const placements = implantScene.getPlacements();
+  if (!placements.length) return;
+
+  btn('generate-guide').disabled = true;
+  const guideStatus = $('guide-status');
+  guideStatus.textContent = 'Génération en cours…';
+  guideStatus.className = 'card-label';
+
+  try {
+    status('Génération guide STL…');
+    const stlBuffer = await generateGuideStl(placements);
+
+    guideStatus.textContent = `Guide généré (${(stlBuffer.byteLength / 1024).toFixed(0)} ko)`;
+    guideStatus.className = 'card-label text-ok';
+    status('Upload guide…');
+
+    const result = await app.uploadFile(
+      new Blob([stlBuffer], { type: 'model/stl' }),
+      'guide-chirurgical.stl',
+      { applianceType: 'surgical_guide' }
+    );
+    resultFileId = result.id;
+    isFree = result.isLocked === false;
+
+    status(isFree ? 'Guide prêt — terminer' : 'Guide prêt — procéder au paiement');
+    btn('complete').disabled = false;
+    btn('complete').textContent = isFree ? 'TERMINER' : 'PAYER ET TERMINER';
+    show('complete-card');
+
+  } catch (e) {
+    guideStatus.textContent = `Erreur: ${e instanceof Error ? e.message : String(e)}`;
+    guideStatus.className = 'card-label text-bad';
+    status(appError('guide', e), 'bad');
+  } finally {
+    btn('generate-guide').disabled = false;
+  }
+});
 
 // ── Main connect ─────────────────────────────────────────────────────────────
 async function main() {
   applyI18n();
-  status(t('status.connecting'));
+  status('Connexion…');
 
   try {
     app = await SprintRayApp.connect();
@@ -153,9 +297,12 @@ btn('signin').addEventListener('click', async () => {
 // ── Load session ──────────────────────────────────────────────────────────────
 async function loadSession() {
   session = await app.getSession();
-  const files = session.files.filter(f => f.name.toLowerCase().endsWith('.stl') || f.type === 'stl' || f.type === '.stl');
+  const files = session.files.filter(f => {
+    const n = f.name.toLowerCase();
+    return n.endsWith('.stl') || n.endsWith('.ply') || n.endsWith('.obj')
+      || f.type === 'stl' || f.type === '.stl';
+  });
 
-  $('lbl-files').textContent = t('files.title');
   const list = $('files');
   list.innerHTML = '';
 
@@ -173,7 +320,7 @@ async function loadSession() {
     radio.type = 'radio'; radio.name = 'stlfile'; radio.value = f.id;
     radio.addEventListener('change', () => selectFile(f));
     const label = document.createElement('label');
-    label.append(radio, ` ${f.name} (${f.size.toLocaleString()} ${t('files.bytes')})`);
+    label.append(radio, ` ${f.name}`);
     const li = document.createElement('li');
     li.append(label);
     list.append(li);
@@ -197,6 +344,14 @@ function selectFile(f: SessionFile) {
   btn('run').disabled = false;
 }
 
+// ── Parse mesh by extension ───────────────────────────────────────────────────
+function parseMesh(bytes: ArrayBuffer, name: string) {
+  const n = name.toLowerCase();
+  if (n.endsWith('.ply')) return parsePly(bytes);
+  if (n.endsWith('.obj')) return parseObj(bytes);
+  return parseStl(bytes);
+}
+
 // ── Analyse ───────────────────────────────────────────────────────────────────
 btn('run').addEventListener('click', async () => {
   if (!selectedFile) return;
@@ -204,25 +359,35 @@ btn('run').addEventListener('click', async () => {
 
   try {
     startScan(t);
-    status(t('mascot.scanning'));
+    status('Analyse…');
 
-    const bytes = new Uint8Array(await (await app.downloadFile(selectedFile.id)).arrayBuffer());
-
-    const parsed = parseStl(bytes.buffer);
+    const bytes = await (await app.downloadFile(selectedFile.id)).arrayBuffer();
+    const parsed = parseMesh(bytes, selectedFile.name);
     meshAnalysis = analyzeMesh(parsed);
 
-    // Show viewer
-    if (disposeViewer) disposeViewer();
+    // Dispose previous viewer + implant scene
+    if (implantScene) { implantScene.dispose(); implantScene = null; }
+    if (viewerHandle) { viewerHandle.dispose(); viewerHandle = null; }
+
     show('viewer-card');
     const canvas = $<HTMLCanvasElement>('viewer-canvas');
-    disposeViewer = initViewer(canvas, parsed, meshAnalysis);
+    viewerHandle = initViewer(canvas, parsed, meshAnalysis);
+
+    // Attach implant controls to same scene
+    implantScene = attachImplantControls(
+      viewerHandle.camera,
+      viewerHandle.scene,
+      viewerHandle.renderer,
+      viewerHandle.orbitControls,
+      (id) => { selectedImplantId = id; renderImplantList(); }
+    );
 
     // Mesh stats
     const { triangleCount, dimensions, volumeMm3, isolatedFragments, edges } = meshAnalysis;
     $('mesh-stats').innerHTML = [
       `<span class="stat-label">Triangles</span><span class="stat-value">${triangleCount.toLocaleString()}</span>`,
-      `<span class="stat-label">Dimensions (mm)</span><span class="stat-value">${dimensions.map(d => d.toFixed(1)).join(' × ')}</span>`,
-      `<span class="stat-label">Volume</span><span class="stat-value">${volumeMm3.toFixed(0)} mm³</span>`,
+      `<span class="stat-label">Dimensions mm</span><span class="stat-value">${dimensions.map(d => d.toFixed(1)).join(' × ')}</span>`,
+      `<span class="stat-label">Volume mm³</span><span class="stat-value">${volumeMm3.toFixed(0)}</span>`,
       `<span class="stat-label">Fragments</span><span class="stat-value">${isolatedFragments}</span>`,
       `<span class="stat-label">Open edges</span><span class="stat-value ${edges.openEdgeCount > 0 ? 'text-bad' : 'text-ok'}">${edges.openEdgeCount}</span>`,
       `<span class="stat-label">Non-manifold</span><span class="stat-value ${edges.nonManifoldEdgeCount > 0 ? 'text-bad' : 'text-ok'}">${edges.nonManifoldEdgeCount}</span>`,
@@ -240,30 +405,30 @@ btn('run').addEventListener('click', async () => {
 // ── Verdict ───────────────────────────────────────────────────────────────────
 function showVerdict(analysis: MeshAnalysis) {
   hide('doubt-wrap');
-  show('verdict-card', 'type-wrap');
+  show('verdict-card', 'type-wrap', 'planning-card');
 
   const vm = $('verdict-msg');
   const { verdict, triangleCount, isolatedFragments, edges } = analysis;
 
   if (verdict === 'healthy') {
     vm.className = 'ok';
-    vm.textContent = t('verdict.healthy', { tris: triangleCount.toLocaleString(), frags: isolatedFragments });
+    vm.textContent = `Mesh fermé — ${triangleCount.toLocaleString()} triangles, ${isolatedFragments} fragment(s)`;
     eatFile(t);
     show('cost-card');
     updateCost();
     btn('complete').disabled = false;
-    btn('complete').textContent = t('complete.btn.free');
+    btn('complete').textContent = 'TERMINER';
     show('complete-card');
 
   } else if (verdict === 'open') {
     vm.className = 'bad';
-    vm.textContent = t('verdict.open', { open: edges.openEdgeCount });
+    vm.textContent = `${edges.openEdgeCount} arête(s) ouverte(s) — mesh non fermé`;
     refuseFile(t);
     hide('cost-card', 'complete-card', 'type-wrap');
 
   } else {
     vm.className = 'warn';
-    vm.textContent = t('verdict.ambiguous', { open: edges.openEdgeCount });
+    vm.textContent = `${edges.openEdgeCount} arête(s) suspecte(s) — ambiguë`;
     askType(t);
     hide('type-wrap');
     show('doubt-wrap');
@@ -278,7 +443,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-answer]').forEach(el => {
     const answer = el.dataset['answer'];
     hide('doubt-wrap');
     if (answer === 'scan') {
-      $('verdict-msg').textContent = t('doubt.scan_msg');
+      $('verdict-msg').textContent = 'Scan anatomique — refusé pour impression';
       $('verdict-msg').className = 'bad';
       refuseFile(t);
       hide('cost-card', 'complete-card', 'type-wrap');
@@ -287,23 +452,32 @@ document.querySelectorAll<HTMLButtonElement>('[data-answer]').forEach(el => {
       show('type-wrap', 'cost-card', 'complete-card');
       updateCost();
       btn('complete').disabled = false;
-      btn('complete').textContent = t('complete.btn.free');
+      btn('complete').textContent = 'TERMINER';
     }
   });
 });
 
-// ── Complete ──────────────────────────────────────────────────────────────────
+// ── Complete (non-guide flow) ─────────────────────────────────────────────────
 btn('complete').addEventListener('click', async () => {
+  if (resultFileId) {
+    // Guide already uploaded — just complete
+    try {
+      await app.complete([resultFileId], isFree ? undefined : { openCheckout: true });
+    } catch (e) {
+      status(appError('complete', e), 'bad');
+    }
+    return;
+  }
+
+  if (!selectedFile || !meshAnalysis) return;
   btn('complete').disabled = true;
 
   try {
-    // Upload a copy of the original file as the deliverable
-    if (!selectedFile || !meshAnalysis) return;
     const bytes = await (await app.downloadFile(selectedFile.id)).arrayBuffer();
     const applianceType = $<HTMLSelectElement>('appliance-type').value;
     const baseName = selectedFile.name.replace(/\.[^.]+$/, '');
 
-    status('Uploading result…');
+    status('Upload…');
     const result = await app.uploadFile(
       new Blob([bytes], { type: 'model/stl' }),
       `${baseName}-tamagolyser.stl`,
@@ -312,9 +486,7 @@ btn('complete').addEventListener('click', async () => {
     resultFileId = result.id;
     isFree = result.isLocked === false;
 
-    btn('complete').textContent = isFree ? t('complete.btn.free') : t('complete.btn.paid');
-
-    status(isFree ? t('complete.done.free') : t('complete.done.paid'));
+    status(isFree ? 'Terminé' : 'En attente de paiement');
     await app.complete([result.id], isFree ? undefined : { openCheckout: true });
 
   } catch (e) {
@@ -326,7 +498,7 @@ btn('complete').addEventListener('click', async () => {
 // ── Checkout result ───────────────────────────────────────────────────────────
 function onCheckoutResult(r: { status: 'paid' | 'cancelled' }) {
   if (r.status === 'cancelled') {
-    status(t('complete.cancelled'), 'bad');
+    status('Paiement annulé', 'bad');
     btn('complete').disabled = false;
     return;
   }
@@ -367,40 +539,13 @@ btn('print').addEventListener('click', async () => {
     const [text, tone] = printLine(r);
     lineEl.textContent = text;
     lineEl.className = tone;
-    btn('print').disabled = sessionEnded(r.error?.code === 'session_ended' ? new SprintRayAppError('session_ended', '') : false as never);
-
-    if (r.status === 'queued') {
-      await awardToken(selectedFile);
-    }
+    if (r.status !== 'queued') btn('print').disabled = false;
   } catch (e) {
     lineEl.textContent = appError('print', e);
     lineEl.className = 'bad';
     btn('print').disabled = sessionEnded(e);
   }
 });
-
-// ── Token award (graceful-fail — server optional) ─────────────────────────────
-async function awardToken(file: SessionFile | null) {
-  if (!file) return;
-  try {
-    const bytes = await (await app.downloadFile(file.id)).arrayBuffer();
-    const hash = await sha256hex(bytes);
-    const previousLevel = evolutionLevel(currentTokens);
-    const newTokens = currentTokens + 1;
-    showTokens(newTokens);
-    const newLevel = evolutionLevel(newTokens);
-    if (newLevel > previousLevel) {
-      mascotEvolve(newLevel, t);
-    }
-  } catch {
-    // Server unavailable — skip silently
-  }
-}
-
-async function sha256hex(buffer: ArrayBuffer): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', buffer);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 main();

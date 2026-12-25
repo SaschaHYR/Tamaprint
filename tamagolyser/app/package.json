@@ -17,12 +17,14 @@
   },
   "dependencies": {
     "@sprintray/apps-sdk": "file:vendor/sprintray-apps-sdk-0.6.2.tgz",
+    "dicom-parser": "^1.8.21",
+    "manifold-3d": "^4.0.0",
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "sprintray-apps": "file:vendor/sprintray-apps-0.1.0.tgz",
     "@types/three": "^0.170.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "sprintray-apps": "file:vendor/sprintray-apps-0.1.0.tgz",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   }

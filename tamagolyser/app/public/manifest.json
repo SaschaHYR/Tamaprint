@@ -8,7 +8,7 @@
   "icon": "icon.png",
   "description": "Analyse your 3D STL file: open/closed mesh, defects, dimensions, resin cost estimate. The mascot Zyl eats healthy files and sends them to print.",
   "scopes": ["apps:session", "apps:files.read", "apps:files.write", "print:request"],
-  "acceptsFileTypes": [".stl"],
+  "acceptsFileTypes": [".stl", ".ply", ".obj"],
   "connectSrc": [],
   "pricing": { "model": "free" }
 }
