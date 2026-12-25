@@ -1,0 +1,14 @@
+{
+  "manifestVersion": 1,
+  "appId": "tamagolyser",
+  "name": "Tamagolyser",
+  "publisher": { "name": "SprintRay Partner", "website": "https://sprintray.com" },
+  "version": "1.0.0",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "description": "Analyse your 3D STL file: open/closed mesh, defects, dimensions, resin cost estimate. The mascot Zyl eats healthy files and sends them to print.",
+  "scopes": ["apps:session", "apps:files.read", "apps:files.write", "print:request"],
+  "acceptsFileTypes": [".stl"],
+  "connectSrc": [],
+  "pricing": { "model": "per_completion", "currency": "usd", "unitAmount": 500 }
+}

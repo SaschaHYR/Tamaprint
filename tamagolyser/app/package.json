@@ -1,0 +1,28 @@
+{
+  "name": "tamagolyser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SprintRay app: analyse a 3D STL, estimate resin cost, send to print. The mascot eats files and evolves.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --port 4220 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "check": "sprintray-apps check dist",
+    "package": "npm run build && sprintray-apps pack dist",
+    "emulator": "sprintray-apps emulator",
+    "emulator:live": "sprintray-apps emulator --app http://localhost:4220/ --manifest public/manifest.json"
+  },
+  "dependencies": {
+    "@sprintray/apps-sdk": "file:vendor/sprintray-apps-sdk-0.6.2.tgz",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "sprintray-apps": "file:vendor/sprintray-apps-0.1.0.tgz",
+    "@types/three": "^0.170.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

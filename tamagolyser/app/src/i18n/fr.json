@@ -1,0 +1,72 @@
+{
+  "mascot.greeting": "Envoie-moi un fichier STL à dévorer !",
+  "mascot.scanning": "Analyse en cours… je goûte la géométrie !",
+  "mascot.eating": "Miam ! Maillage sain, je mange !",
+  "mascot.refusing": "Beurk ! Ce maillage est ouvert, je ne peux pas l'imprimer.",
+  "mascot.questioning": "Hmm… scan ou design ?",
+  "mascot.evolving": "Je grandis ! Niveau {level} atteint !",
+
+  "header.title": "Tamagolyser",
+  "lang.toggle": "EN",
+
+  "signin.why": "Connecte-toi avec ton compte SprintRay pour accéder à tes fichiers.",
+  "signin.expired": "Session expirée. Reconnecte-toi pour continuer.",
+  "signin.btn": "Connexion SprintRay",
+  "signin.popup_blocked": "Le navigateur a bloqué la fenêtre de connexion. Autorise les pop-ups SprintRay.",
+  "signin.cancelled": "Connexion annulée. Reconnecte-toi pour continuer.",
+
+  "files.title": "Fichiers partagés",
+  "files.none": "Aucun fichier STL partagé. Ferme et rouvre l'app depuis SprintRay avec un .stl.",
+  "files.bytes": "octets",
+
+  "run.btn": "Analyser",
+
+  "verdict.healthy": "Maillage fermé et sain — {tris} triangles, {frags} fragment(s).",
+  "verdict.open": "Maillage ouvert ({open} arêtes libres) — scan ou design non terminé. Corrige le fichier avant d'imprimer.",
+  "verdict.ambiguous": "Maillage presque fermé ({open} arêtes libres). C'est un scan ou un design ?",
+
+  "doubt.label": "Ce fichier est un :",
+  "doubt.scan": "Scan",
+  "doubt.design": "Design / Modèle",
+  "doubt.scan_msg": "Scan confirmé — il faut d'abord le retoucher en conception avant l'impression.",
+
+  "type.label": "Type de prothèse",
+
+  "cost.title": "Estimation résine (hors supports)",
+  "cost.density": "Densité (g/cm³)",
+  "cost.price": "Prix / gramme (€)",
+  "cost.volume_mm3": "Volume : {v} mm³",
+  "cost.volume_cm3": "{v} cm³ × {d} g/cm³ × {p} €/g",
+  "cost.result": "≈ {c} €",
+
+  "complete.btn.free": "Terminer",
+  "complete.btn.paid": "Payer et terminer",
+  "complete.done.free": "Terminé. SprintRay te demande où sauvegarder.",
+  "complete.done.paid": "Terminé. SprintRay ouvre le paiement…",
+  "complete.cancelled": "Paiement annulé. Les résultats sont verrouillés jusqu'au paiement.",
+
+  "print.btn": "Envoyer à l'impression",
+  "print.waiting": "En attente de ton choix dans SprintRay…",
+  "print.queued": "Envoyé ! Travail #{ref} en file d'attente. Configure l'imprimante dans SprintRay.",
+  "print.cancelled": "Impression annulée. Tu peux renvoyer.",
+  "print.error.output_locked": "résultat verrouillé — paie d'abord",
+  "print.error.output_not_in_session": "fichier non lié à cette session",
+  "print.error.print_not_allowed": "cette version ne peut pas lancer d'impression",
+  "print.error.session_ended": "session terminée — rouvre l'app",
+  "print.error.timeout": "délai dépassé — renvoie si nécessaire",
+  "print.error.print_failed": "erreur SprintRay — imprime depuis Cloud Drive",
+
+  "token.title": "Tokens Zyl",
+  "token.count": "{n} token(s)",
+  "token.level": "Niveau {l}",
+  "token.level.1": "Larve",
+  "token.level.2": "Éclore",
+  "token.level.3": "Chenille",
+  "token.level.4": "Chrysalide",
+  "token.level.5": "Papillon",
+  "token.new": "+1 token ! {n} au total.",
+
+  "status.connecting": "Connexion…",
+  "status.session_ended": "Session terminée. Ferme et rouvre l'app.",
+  "status.error": "Erreur : {msg}"
+}

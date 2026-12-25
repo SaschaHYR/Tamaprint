@@ -1,0 +1,72 @@
+{
+  "mascot.greeting": "Send me an STL file to devour!",
+  "mascot.scanning": "Analysing… tasting the geometry!",
+  "mascot.eating": "Yum! Healthy mesh, I'm eating!",
+  "mascot.refusing": "Yuck! Open mesh — can't print this.",
+  "mascot.questioning": "Hmm… scan or design?",
+  "mascot.evolving": "I'm growing! Level {level} reached!",
+
+  "header.title": "Tamagolyser",
+  "lang.toggle": "FR",
+
+  "signin.why": "Sign in with your SprintRay account to access your files.",
+  "signin.expired": "Session expired. Sign in again to continue.",
+  "signin.btn": "Sign in with SprintRay",
+  "signin.popup_blocked": "Browser blocked the sign-in pop-up. Allow pop-ups for SprintRay.",
+  "signin.cancelled": "Sign-in cancelled. Sign in to continue.",
+
+  "files.title": "Shared files",
+  "files.none": "No STL file shared. Close and reopen the app from SprintRay with a .stl.",
+  "files.bytes": "bytes",
+
+  "run.btn": "Analyse",
+
+  "verdict.healthy": "Closed, healthy mesh — {tris} triangles, {frags} fragment(s).",
+  "verdict.open": "Open mesh ({open} open edges) — scan or unfinished design. Fix the file before printing.",
+  "verdict.ambiguous": "Nearly closed mesh ({open} open edges). Is this a scan or a design?",
+
+  "doubt.label": "This file is a:",
+  "doubt.scan": "Scan",
+  "doubt.design": "Design / Model",
+  "doubt.scan_msg": "Confirmed scan — it needs to be redesigned in CAD before printing.",
+
+  "type.label": "Appliance type",
+
+  "cost.title": "Resin estimate (without supports)",
+  "cost.density": "Density (g/cm³)",
+  "cost.price": "Price / gram (€)",
+  "cost.volume_mm3": "Volume: {v} mm³",
+  "cost.volume_cm3": "{v} cm³ × {d} g/cm³ × {p} €/g",
+  "cost.result": "≈ {c} €",
+
+  "complete.btn.free": "Finish",
+  "complete.btn.paid": "Pay and finish",
+  "complete.done.free": "Done. SprintRay will ask where to save your file.",
+  "complete.done.paid": "Done. SprintRay is opening checkout…",
+  "complete.cancelled": "Checkout cancelled. Results stay locked until payment.",
+
+  "print.btn": "Send to print",
+  "print.waiting": "Waiting for your choice in SprintRay…",
+  "print.queued": "Sent! Job #{ref} queued. Configure printer and material in SprintRay.",
+  "print.cancelled": "Print cancelled. You can send it again.",
+  "print.error.output_locked": "result locked — pay first",
+  "print.error.output_not_in_session": "file not from this session",
+  "print.error.print_not_allowed": "this version may not request prints",
+  "print.error.session_ended": "session ended — reopen the app",
+  "print.error.timeout": "timed out — resend if needed",
+  "print.error.print_failed": "SprintRay error — print from Cloud Drive",
+
+  "token.title": "Zyl Tokens",
+  "token.count": "{n} token(s)",
+  "token.level": "Level {l}",
+  "token.level.1": "Larva",
+  "token.level.2": "Hatching",
+  "token.level.3": "Caterpillar",
+  "token.level.4": "Chrysalis",
+  "token.level.5": "Butterfly",
+  "token.new": "+1 token! {n} total.",
+
+  "status.connecting": "Connecting…",
+  "status.session_ended": "Session ended. Close and reopen the app.",
+  "status.error": "Error: {msg}"
+}
