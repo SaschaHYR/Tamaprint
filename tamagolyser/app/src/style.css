@@ -352,6 +352,11 @@ select {
 #tokens-display .level-label { font-size: 11px; color: var(--muted); }
 #tokens-display .level-name { font-weight: 600; color: var(--text); }
 
+/* ── Utility color classes (no inline styles — CSP) ─ */
+.text-bad { color: var(--bad); }
+.text-ok  { color: var(--ok); }
+.text-warn{ color: var(--warn); }
+
 /* ── Status bar ──────────────────────────────────── */
 #status-bar {
   padding: 6px 4px;

@@ -162,7 +162,7 @@ async function loadSession() {
   if (!files.length) {
     const li = document.createElement('li');
     li.textContent = t('files.none');
-    li.style.color = 'var(--bad)';
+    li.className = 'text-bad';
     list.append(li);
     show('files-card');
     return;
@@ -224,8 +224,8 @@ btn('run').addEventListener('click', async () => {
       `<span class="stat-label">Dimensions (mm)</span><span class="stat-value">${dimensions.map(d => d.toFixed(1)).join(' × ')}</span>`,
       `<span class="stat-label">Volume</span><span class="stat-value">${volumeMm3.toFixed(0)} mm³</span>`,
       `<span class="stat-label">Fragments</span><span class="stat-value">${isolatedFragments}</span>`,
-      `<span class="stat-label">Open edges</span><span class="stat-value" style="color:${edges.openEdgeCount > 0 ? 'var(--bad)' : 'var(--ok)'}">${edges.openEdgeCount}</span>`,
-      `<span class="stat-label">Non-manifold</span><span class="stat-value" style="color:${edges.nonManifoldEdgeCount > 0 ? 'var(--bad)' : 'var(--ok)'}">${edges.nonManifoldEdgeCount}</span>`,
+      `<span class="stat-label">Open edges</span><span class="stat-value ${edges.openEdgeCount > 0 ? 'text-bad' : 'text-ok'}">${edges.openEdgeCount}</span>`,
+      `<span class="stat-label">Non-manifold</span><span class="stat-value ${edges.nonManifoldEdgeCount > 0 ? 'text-bad' : 'text-ok'}">${edges.nonManifoldEdgeCount}</span>`,
     ].join('');
 
     showVerdict(meshAnalysis);
