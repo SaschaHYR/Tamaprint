@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Surge.ia</title>
+  <title>Tamagolyser</title>
   <link rel="icon" href="./icon.png" />
   <link rel="stylesheet" href="./src/style.css" />
 </head>
@@ -11,8 +11,8 @@
   <div id="app">
 
     <header id="app-header">
-      <span id="app-title">SURGE.IA</span>
-      <button id="lang-toggle" class="ghost-btn">FR</button>
+      <span id="app-title">Tamagolyser</span>
+      <button id="lang-toggle" class="ghost-btn" title="Switch language">FR / EN</button>
     </header>
 
     <!-- Mascot -->
@@ -29,31 +29,43 @@
               <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
             </radialGradient>
           </defs>
+          <!-- body -->
           <path class="zyl-body" d="M30 76 C12 76 6 60 6 42 C6 22 16 4 30 4 C44 4 54 22 54 42 C54 60 48 76 30 76Z" fill="url(#bodyGrad)" stroke="#5b21b6" stroke-width="1.5"/>
+          <!-- shine -->
           <ellipse cx="22" cy="18" rx="10" ry="8" fill="url(#shineGrad)"/>
+          <!-- left eye white -->
           <circle class="eye-l-white" cx="20" cy="34" r="7" fill="white"/>
+          <!-- right eye white -->
           <circle class="eye-r-white" cx="40" cy="34" r="7" fill="white"/>
+          <!-- pupils -->
           <circle class="pupil-l" cx="20" cy="34" r="4" fill="#1e1b4b"/>
           <circle class="pupil-r" cx="40" cy="34" r="4" fill="#1e1b4b"/>
+          <!-- pupil shine -->
           <circle cx="22" cy="32" r="1.5" fill="white" opacity="0.8"/>
           <circle cx="42" cy="32" r="1.5" fill="white" opacity="0.8"/>
+          <!-- mouth: normal smile -->
           <path class="mouth-smile" d="M21 52 Q30 60 39 52" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- mouth: open (eating) — hidden by default -->
           <ellipse class="mouth-open" cx="30" cy="55" rx="8" ry="6" fill="#1e1b4b" stroke="white" stroke-width="1"/>
+          <!-- X eyes (refusing) -->
           <g class="eyes-x">
-            <line x1="15" y1="29" x2="25" y2="39" stroke="#ff2255" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="25" y1="29" x2="15" y2="39" stroke="#ff2255" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="35" y1="29" x2="45" y2="39" stroke="#ff2255" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="45" y1="29" x2="35" y2="39" stroke="#ff2255" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="15" y1="29" x2="25" y2="39" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="25" y1="29" x2="15" y2="39" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="35" y1="29" x2="45" y2="39" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="45" y1="29" x2="35" y2="39" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
           </g>
+          <!-- question mark bubble -->
           <g class="bubble-q">
             <ellipse cx="50" cy="12" rx="9" ry="8" fill="white" stroke="#6d28d9" stroke-width="1"/>
             <text x="50" y="16" text-anchor="middle" font-size="10" fill="#6d28d9" font-weight="bold">?</text>
             <path d="M44 18 L40 24" stroke="white" stroke-width="2"/>
           </g>
+          <!-- scanning magnifier -->
           <g class="magnifier">
-            <circle cx="50" cy="14" r="6" fill="none" stroke="#00dcff" stroke-width="2"/>
-            <line x1="54.5" y1="18.5" x2="58" y2="22" stroke="#00dcff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="50" cy="14" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <line x1="54.5" y1="18.5" x2="58" y2="22" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
           </g>
+          <!-- sparkles (evolving) -->
           <g class="sparkles">
             <text x="6" y="14" font-size="10">✦</text>
             <text x="48" y="10" font-size="8">✦</text>
@@ -62,37 +74,25 @@
           </g>
         </svg>
       </div>
+      <!-- speech bubble -->
       <div id="bubble" class="hidden"></div>
     </div>
 
     <!-- Sign-in card -->
     <div id="signin-card" class="card hidden">
-      <p id="signin-why" class="card-label"></p>
-      <button id="signin" class="primary-btn">CONNEXION SPRINTRAY</button>
+      <p id="signin-why"></p>
+      <button id="signin" class="primary-btn">Connexion SprintRay</button>
     </div>
 
     <!-- Files card -->
     <div id="files-card" class="card hidden">
-      <div class="section-header" id="lbl-files">FICHIERS PARTAGÉS</div>
+      <h3 id="lbl-files">Fichiers partagés</h3>
       <ul id="files"></ul>
-    </div>
-
-    <!-- Local file import -->
-    <div id="local-card" class="card hidden">
-      <div class="section-header">IMPORT LOCAL</div>
-      <div id="drop-zone" class="drop-zone">
-        <input type="file" id="local-input" accept=".stl,.ply,.obj" />
-        <label for="local-input" class="drop-zone-label">
-          <span class="drop-zone-icon">↑</span>
-          <span>Glisser ou cliquer — STL · PLY · OBJ</span>
-        </label>
-      </div>
-      <div id="local-status" class="card-label hidden"></div>
     </div>
 
     <!-- Analyse button -->
     <div id="analyse-card" class="card hidden">
-      <button id="run" class="primary-btn" disabled>ANALYSER</button>
+      <button id="run" class="primary-btn" disabled>Analyser</button>
     </div>
 
     <!-- 3D Viewer card -->
@@ -105,7 +105,7 @@
     <div id="verdict-card" class="card hidden">
       <div id="verdict-msg"></div>
       <div id="type-wrap" class="hidden">
-        <div class="section-header" id="lbl-type">TYPE DE PROTHÈSE</div>
+        <label id="lbl-type">Type de prothèse</label>
         <select id="appliance-type">
           <option value="restoration">Restauration</option>
           <option value="dental_model">Modèle dentaire</option>
@@ -129,74 +129,25 @@
           <option value="study_model_smile_design">Modèle d'étude / smile design</option>
         </select>
       </div>
+      <!-- Ambiguous: ask user -->
       <div id="doubt-wrap" class="hidden">
-        <p id="lbl-doubt" class="card-label">Ce fichier est un :</p>
+        <p id="lbl-doubt">Ce fichier est un :</p>
         <div class="btn-row">
-          <button class="ghost-btn" data-answer="scan">SCAN</button>
-          <button class="ghost-btn" data-answer="design">DESIGN / MODÈLE</button>
+          <button class="ghost-btn" data-answer="scan">Scan</button>
+          <button class="ghost-btn" data-answer="design">Design / Modèle</button>
         </div>
       </div>
     </div>
 
-    <!-- Implant Planning card -->
-    <div id="planning-card" class="card hidden">
-      <div class="section-header">PLANIFICATION IMPLANTAIRE</div>
-
-      <!-- DICOM import -->
-      <div id="dicom-section">
-        <div class="section-subheader">SCANNER CBCT (DICOM)</div>
-        <label class="file-input-label">
-          <input type="file" id="dicom-input" accept=".dcm" multiple />
-          <span class="ghost-btn">IMPORTER SÉRIE DICOM</span>
-        </label>
-        <div id="dicom-status" class="card-label"></div>
-        <div id="dicom-viewers" class="hidden">
-          <div class="dicom-view-row">
-            <div class="dicom-view-wrap">
-              <div class="dicom-view-label">AXIAL</div>
-              <canvas id="dicom-axial"></canvas>
-              <input type="range" id="slice-axial" min="0" max="0" value="0" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Implant selector -->
-      <div class="section-subheader">IMPLANTS</div>
-      <div class="field-row">
-        <select id="implant-select"></select>
-        <button id="add-implant" class="accent-btn">+ POSER</button>
-      </div>
-
-      <!-- Mode toggle -->
-      <div class="btn-row">
-        <button id="mode-translate" class="ghost-btn mode-btn mode-active">DÉPLACER</button>
-        <button id="mode-rotate" class="ghost-btn mode-btn">ROTATION</button>
-      </div>
-
-      <!-- Placed implants list -->
-      <div id="implant-list-wrap" class="hidden">
-        <div class="section-subheader">IMPLANTS POSÉS</div>
-        <ul id="implant-list"></ul>
-      </div>
-
-      <!-- Guide generation -->
-      <div id="guide-section" class="hidden">
-        <div class="section-subheader">GUIDE CHIRURGICAL</div>
-        <button id="generate-guide" class="primary-btn">GÉNÉRER GUIDE STL</button>
-        <div id="guide-status" class="card-label"></div>
-      </div>
-    </div>
-
-    <!-- Resin cost card (non-planning flow) -->
+    <!-- Resin cost card -->
     <div id="cost-card" class="card hidden">
-      <div class="section-header" id="lbl-cost">ESTIMATION RÉSINE</div>
+      <h3 id="lbl-cost">Estimation résine</h3>
       <div class="field-row">
-        <label id="lbl-density" class="card-label">Densité (g/cm³)</label>
+        <label id="lbl-density">Densité (g/cm³)</label>
         <input id="density" type="number" value="1.1" min="0.5" max="3" step="0.01"/>
       </div>
       <div class="field-row">
-        <label id="lbl-price" class="card-label">Prix / gramme (€)</label>
+        <label id="lbl-price">Prix / gramme (€)</label>
         <input id="price-per-gram" type="number" value="0.80" min="0.01" max="99" step="0.01"/>
       </div>
       <div id="cost-result"></div>
@@ -209,8 +160,13 @@
 
     <!-- Print card -->
     <div id="print-card" class="card hidden">
-      <button id="print" class="primary-btn" disabled>ENVOYER À L'IMPRESSION</button>
+      <button id="print" class="primary-btn" disabled>Envoyer à l'impression</button>
       <div id="print-result"></div>
+    </div>
+
+    <!-- Tokens / evolution card -->
+    <div id="tokens-card" class="card hidden">
+      <div id="tokens-display"></div>
     </div>
 
     <!-- Status bar -->
